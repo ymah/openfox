@@ -9,8 +9,10 @@ import type {
 import type {
   PluginCommand,
   PluginContext,
+  PluginDangerLevel,
   PluginHookEvent,
   PluginHookHandler,
+  PluginMessageTransform,
   PluginModelMetadataProvider,
   PluginNotificationRequest,
   PluginRegistry as PluginRegistryContract,
@@ -23,6 +25,7 @@ import type {
   PluginProjectMode,
   PluginTool,
   PluginTransitionContext,
+  PluginVcsProvider,
 } from '../../plugin/index.js'
 import type {
   PluginContributionSummary,
@@ -59,6 +62,9 @@ type Kind =
   | 'uiComponent'
   | 'uiOverride'
   | 'asset'
+  | 'messageTransform'
+  | 'dangerLevel'
+  | 'vcsProvider'
 
 interface Owned<T> {
   pluginId: string
@@ -207,6 +213,18 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
     this.assets.set(pluginId, set)
   }
 
+  registerMessageTransform(transform: PluginMessageTransform): void {
+    this.register('messageTransform', transform.id, transform)
+  }
+
+  registerDangerLevel(dangerLevel: PluginDangerLevel): void {
+    this.register('dangerLevel', dangerLevel.id, dangerLevel)
+  }
+
+  registerVcsProvider(provider: PluginVcsProvider): void {
+    this.register('vcsProvider', provider.id, provider)
+  }
+
   notify(request: PluginNotificationRequest): void {
     this.context.notify(request)
   }
@@ -264,6 +282,27 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
     return this.list<PluginProjectMode>('projectMode')
   }
 
+  getMessageTransforms(): { pluginId: string; transform: PluginMessageTransform }[] {
+    return this.listOwned<PluginMessageTransform>('messageTransform').map((entry) => ({
+      pluginId: entry.pluginId,
+      transform: entry.value,
+    }))
+  }
+
+  getDangerLevels(): { pluginId: string; dangerLevel: PluginDangerLevel }[] {
+    return this.listOwned<PluginDangerLevel>('dangerLevel').map((entry) => ({
+      pluginId: entry.pluginId,
+      dangerLevel: entry.value,
+    }))
+  }
+
+  getVcsProviders(): { pluginId: string; provider: PluginVcsProvider }[] {
+    return this.listOwned<PluginVcsProvider>('vcsProvider').map((entry) => ({
+      pluginId: entry.pluginId,
+      provider: entry.value,
+    }))
+  }
+
   getSettingsSchema(pluginId: string): PluginSettingsSchema | undefined {
     return this.get<PluginSettingsSchema>('settings', pluginId)
   }
@@ -289,6 +328,13 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
         ...entry.value,
         pluginId: entry.pluginId,
       })),
+      dangerLevels: this.listOwned<PluginDangerLevel>('dangerLevel').map((entry) => ({
+        id: entry.value.id,
+        pluginId: entry.pluginId,
+        label: entry.value.label,
+        ...(entry.value.description ? { description: entry.value.description } : {}),
+        ...(entry.value.badgeTone ? { badgeTone: entry.value.badgeTone } : {}),
+      })),
     }
   }
 
@@ -313,7 +359,13 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
     const result: { kind: string; id: string }[] = []
     for (const [kind, map] of this.entries) {
       for (const [id, entry] of map) {
-        if (entry.pluginId === pluginId) result.push({ kind, id })
+        if (entry.pluginId === pluginId) {
+          const rawId =
+            (kind === 'rpc' || kind === 'transition') && id.startsWith(`${pluginId}:`)
+              ? id.slice(pluginId.length + 1)
+              : id
+          result.push({ kind, id: rawId })
+        }
       }
     }
     return result
@@ -343,6 +395,9 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
       settingsTabs: count('settingsTab'),
       uiComponents: count('uiComponent'),
       uiOverrides: count('uiOverride'),
+      messageTransforms: count('messageTransform'),
+      dangerLevels: count('dangerLevel'),
+      vcsProviders: count('vcsProvider'),
     }
   }
 
@@ -409,11 +464,11 @@ export class PluginRegistry implements ProviderPluginRegistry, PluginRegistryCon
 
   private register<T>(kind: Kind, id: string, value: T): boolean {
     if (!id.trim()) throw new Error(`Plugin ${kind} id cannot be empty`)
-    const pluginId = this.currentPluginId ?? UNKNOWN_PLUGIN
     const map = this.entries.get(kind) ?? new Map<string, Owned<unknown>>()
     this.entries.set(kind, map)
 
     const existing = map.get(id)
+    const pluginId = this.currentPluginId ?? existing?.pluginId ?? UNKNOWN_PLUGIN
     if (existing && this.currentPluginId !== undefined && existing.pluginId !== pluginId) {
       this.conflicts.push(`Plugin ${kind} '${id}' is already registered by '${existing.pluginId}'`)
       return false
