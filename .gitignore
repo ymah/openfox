@@ -1,0 +1,84 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-sea/
+dist-sea-bundle/
+out/
+launcher/
+*.tsbuildinfo
+
+# Database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Environment
+.env
+.env.local
+
+# Node version (developer-specific)
+.nvmrc
+
+# Local vite config (local overrides only, not committed)
+web/vite.config.local.ts
+
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Editor local history (VS Code .history/)
+.history/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Turbo
+.turbo/
+
+# OpenFox internal files
+e2e/.openfox/
+e2e-playwright/.openfox/
+e2e/.openfox-test/
+e2e/**/.openfox-test/
+.openfox/pr-description.md
+
+# Logs
+*.log
+logs/
+
+# V8 profiler output (--heap-prof / --cpu-prof)
+*.cpuprofile
+*.heapprofile
+
+# Test
+coverage/
+test-results/
+
+# Eval harness output (scripts/eval) — run-local, machine/model-specific
+scripts/eval/results/
+
+.playwright-cli/
+e2e-test-project/
+tmp/
+worktrees/
+.agent-office/
+
+/plugins/
+
+# Local MCP tool config/cache, not part of the project
+.serena/
+
+# Personal session scratch notes, never part of the project
+SESSION-NOTES.md
+
+# Docker: machine-specific overrides and local env, never committed
+docker-compose.override.yml
+.env
+/projects/
