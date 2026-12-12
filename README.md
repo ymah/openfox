@@ -13,7 +13,24 @@ _Providers — Local LLM backend configuration_
 _Workflows — Contract-driven execution pipeline_
 ![Workflows](docs/screenshots/workflows.png)
 
+## About this fork
+
+This repository is a fork of [co-l/openfox](https://github.com/co-l/openfox), currently based on upstream **2.0.161** (fork version `2.0.161-fox.1`). It adds, on top of upstream: a Docker deployment (`docker compose up -d --build`), the bundled Chat, GTD and Writing plugins, cross-conversation memory, full-text search across conversations, regenerate/versions in chat, rich rendering (math, Mermaid, sandboxed HTML/SVG), and agents that use the kanban board. See [CHANGELOG.md](CHANGELOG.md) for the details of each `-fox.N` release.
+
+Run the fork from source or with Docker (below). To pull in upstream changes: `git fetch upstream && git merge upstream/main`.
+
 ## Quick Start
+
+From this fork, with Node.js 24 or later:
+
+```bash
+git clone git@github.com:ymah/openfox.git && cd openfox
+npm ci && (cd web && npm ci)
+npm run build
+npm start
+```
+
+Upstream release, from npm:
 
 ```bash
 npm i -g openfox
