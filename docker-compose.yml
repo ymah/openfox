@@ -58,7 +58,7 @@ services:
   # See docs/DOCKER.md.
   searxng:
     profiles: ['search']
-    image: searxng/searxng:latest
+    image: searxng/searxng:2026.12.12-24d2ed53d
     restart: unless-stopped
     environment:
       # The instance is not published, so this is not a credential; SearXNG just

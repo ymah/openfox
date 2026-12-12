@@ -8,7 +8,7 @@
 #   prod-deps  installs only the runtime dependencies, natives included
 #   runtime    the image you actually run
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=24.24
 
 # ---------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS build
